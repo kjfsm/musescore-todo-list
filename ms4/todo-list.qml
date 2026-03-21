@@ -1,9 +1,7 @@
 import QtQuick 2.0
 import MuseScore 3.0
-import QtQuick.Controls 1.0
-import QtQuick.Dialogs 1.2
+import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.1
-import Qt.labs.settings 1.0
 
 MuseScore {
     id: plugin
@@ -253,9 +251,9 @@ MuseScore {
                 text: qsTr("Settings")
                 onClicked: {
                     // Fill in existing values.
-                    dRefreshCheckbox.checkedState = settings.refresh ? Qt.Checked : Qt.Unchecked;
+                    dRefreshCheckbox.checked = settings.refresh;
                     dRegexp.text = settings.regexp.source;
-                    dCaseInsensitiveCheckBox.checkedState = settings.caseInsensitive ? Qt.Checked : Qt.Unchecked;
+                    dCaseInsensitiveCheckBox.checked = settings.caseInsensitive;
                     dElements.text = settings.elements.join(",");
                     dWidth.text = settings.width;
                     dHeight.text = settings.height;
@@ -274,9 +272,9 @@ MuseScore {
             console.log("settings accepted")
 
             // Update settings with dialog values.
-            settings.refresh = dRefreshCheckbox.checkedState === Qt.Checked;
+            settings.refresh = dRefreshCheckbox.checked;
             
-            var i = dCaseInsensitiveCheckBox.checkedState == Qt.Checked;
+            var i = dCaseInsensitiveCheckBox.checked;
             settings.caseInsensitive = i;
 
             var regexp = dRegexp.text || dRegexp.placeholderText;
@@ -314,10 +312,10 @@ MuseScore {
                 text: qsTr("Filter RegExp")
             }
             
-            TextInput {
+            TextField {
                 id: dRegexp
                 Layout.fillWidth: true
-                // placeholderText: "^(todo|fixme)"
+                placeholderText: "^(todo|fixme)"
             }
             
             Label {
@@ -332,30 +330,30 @@ MuseScore {
                 text: qsTr("Filter Elements")
             }
             
-            TextInput {
+            TextField {
                 id: dElements
                 Layout.fillWidth: true
-                // placeholderText: `${Element.STAFF_TEXT},${Element.SYSTEM_TEXT}`
+                placeholderText: "42,43"
             }
             
             Label {
                 text: qsTr("Dialog Width")
             }
             
-            TextInput {
+            TextField {
                 id: dWidth
                 Layout.fillWidth: true
-                // placeholderText: "400"
+                placeholderText: "400"
             }
 
             Label {
                 text: qsTr("Dialog Height")
             }
             
-            TextInput {
+            TextField {
                 id: dHeight
                 Layout.fillWidth: true
-                // placeholderText: "600"
+                placeholderText: "600"
             }
 
             Item {
