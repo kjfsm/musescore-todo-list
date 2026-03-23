@@ -29,15 +29,28 @@ MuseScore {
     property var prevScore: null
     property var prevLayoutTick: null
 
+    function main() {
+        runPlugin();
+    }
+
     onRun: {
-        if (!curScore)
+        runPlugin();
+    }
+
+    function runPlugin() {
+        if (!curScore) {
+            todosModel.clear();
             return;
+        }
 
         prevScore = curScore;
         analyseTodos();
     }
 
     onScoreStateChanged: {
+        if (!curScore)
+            return;
+
         // console.log(JSON.stringify(state));
         var reanalyse = false;
         if (!curScore.is(prevScore)) {
@@ -251,12 +264,12 @@ MuseScore {
                 text: qsTr("Settings")
                 onClicked: {
                     // Fill in existing values.
-                    dRefreshCheckbox.checked = settings.refresh;
-                    dRegexp.text = settings.regexp.source;
-                    dCaseInsensitiveCheckBox.checked = settings.caseInsensitive;
-                    dElements.text = settings.elements.join(",");
-                    dWidth.text = settings.width;
-                    dHeight.text = settings.height;
+                    dRefreshCheckbox.checked = plugin.continuousRefresh;
+                    dRegexp.text = plugin.filterRegexp.source || "";
+                    dCaseInsensitiveCheckBox.checked = plugin.filterCaseInsensitive;
+                    dElements.text = plugin.filterElements.join(",");
+                    dWidth.text = String(plugin.width);
+                    dHeight.text = String(plugin.height);
                     dialog.open();
                 }
             }
@@ -272,19 +285,24 @@ MuseScore {
             console.log("settings accepted")
 
             // Update settings with dialog values.
-            settings.refresh = dRefreshCheckbox.checked;
+            plugin.continuousRefresh = dRefreshCheckbox.checked;
             
             var i = dCaseInsensitiveCheckBox.checked;
-            settings.caseInsensitive = i;
+            plugin.filterCaseInsensitive = i;
 
             var regexp = dRegexp.text || dRegexp.placeholderText;
-            settings.regexp = new RegExp(regexp, i ? 'i' : '');
+            plugin.filterRegexp = new RegExp(regexp, i ? 'i' : '');
 
             var elements = dElements.text || dElements.placeholderText;
-            settings.elements = elements.split(",").map(function (n) { return Number(n.trim()); });
+            plugin.filterElements = elements.split(",").map(function (n) { return Number(n.trim()); });
 
-            settings.width = dWidth.text;
-            settings.height = dHeight.text;
+            var w = Number(dWidth.text || dWidth.placeholderText);
+            if (!isNaN(w) && w > 0)
+                plugin.width = w;
+
+            var h = Number(dHeight.text || dHeight.placeholderText);
+            if (!isNaN(h) && h > 0)
+                plugin.height = h;
 
             analyseTodos(); // Refresh.
         }
@@ -363,16 +381,6 @@ MuseScore {
         }
     }
 
-    Settings {
-        id: settings
-        category: "plugin.todo-list"
-        property alias refresh: plugin.continuousRefresh
-        property alias regexp: plugin.filterRegexp
-        property alias caseInsensitive: plugin.filterCaseInsensitive
-        property alias elements: plugin.filterElements
-        property alias width: plugin.width
-        property alias height: plugin.height
-    }
 }
 
 /**
@@ -396,4 +404,3 @@ MuseScore {
  * in gotoTodo. Urgh.
  * 
  */
-
